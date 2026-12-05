@@ -1,4 +1,5 @@
 const rateLimit = require("express-rate-limit");
+const { ipKeyGenerator } = rateLimit;
 
 // Custom Key Generator: Key by User JWT Token if authenticated, else IP
 const keyGenerator = (req) => {
@@ -6,8 +7,8 @@ const keyGenerator = (req) => {
     if (authHeader && authHeader.startsWith("Bearer ")) {
         return authHeader.split(" ")[1]; // Unique key per logged-in user session
     }
-    // Fall back to client IP (handling X-Forwarded-For if behind proxy)
-    return req.ip || req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown-ip";
+    // Express resolves the client IP using the configured proxy trust settings.
+    return ipKeyGenerator(req.ip || req.socket.remoteAddress || "unknown-ip");
 };
 
 // General limiter for APIs (e.g. 3000 requests per 15 minutes per user/IP)
